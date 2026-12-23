@@ -1,25 +1,94 @@
 {
   "rules": {
-    "rooms": {
+    "classes": {
+      "$classId": {
+        ".read": true,
+        ".write": false,
+        "session": {
+          ".write": true
+        },
+        "survey": {
+          ".write": true
+        },
+        "joined": {
+          "$deviceId": {
+            ".write": true,
+            ".validate": "!newData.exists() || (newData.hasChildren(['id', 'sign']) && newData.child('id').val().length <= 20)"
+          }
+        },
+        "dimensions": {
+          "$id": {
+            ".write": true,
+            ".validate": "!newData.exists() || (newData.hasChildren(['concept', 'name']) && newData.child('name').isString() && newData.child('name').val().length <= 100)"
+          }
+        },
+        "questions": {
+          "$id": {
+            ".write": true,
+            ".validate": "!newData.exists() || (newData.hasChildren(['text', 'type', 'concept']) && newData.child('text').isString() && newData.child('text').val().length <= 500)"
+          }
+        },
+        "votes": {
+          "$questionId": {
+            "$deviceId": {
+              ".write": true,
+              ".validate": "!newData.exists() || newData.child('note').val().length <= 300"
+            }
+          }
+        },
+        "responses": {
+          "$respId": {
+            ".write": "!data.exists() || data.child('deviceId').val() === newData.child('deviceId').val() || !newData.exists()",
+            ".validate": "!newData.exists() || newData.hasChildren(['round', 'mySign', 'answers', 'deviceId'])"
+          }
+        }
+      }
+    },
+    "beeboard": {
       "$room": {
         ".read": true,
         "state": {
           ".write": true,
           ".validate": "newData.hasChildren(['board', 'open'])",
-          "board": { ".validate": "newData.val() === 'forces' || newData.val() === 'bmc'" },
-          "open": { ".validate": "newData.isBoolean()" },
-          "$other": { ".validate": false }
+          "board": {
+            ".validate": "newData.val() === 'forces' || newData.val() === 'bmc'"
+          },
+          "open": {
+            ".validate": "newData.isBoolean()"
+          },
+          "showQR": {
+            ".validate": "newData.isBoolean()"
+          },
+          "focus": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "$other": {
+            ".validate": false
+          }
         },
         "notes": {
+          ".write": "!newData.exists()",
           "$id": {
-            ".write": "!newData.exists() || (!data.exists() && root.child('rooms').child($room).child('state/open').val() === true)",
+            ".write": "!newData.exists() || (!data.exists() && root.child('beeboard').child($room).child('state/open').val() === true)",
             ".validate": "newData.hasChildren(['board', 'cell', 'text', 'group', 'ts'])",
-            "board": { ".validate": "newData.val() === 'forces' || newData.val() === 'bmc'" },
-            "cell": { ".validate": "newData.isString() && newData.val().length <= 20" },
-            "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
-            "group": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12" },
-            "ts": { ".validate": "newData.isNumber()" },
-            "$other": { ".validate": false }
+            "board": {
+              ".validate": "newData.val() === 'forces' || newData.val() === 'bmc'"
+            },
+            "cell": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+            },
+            "group": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12"
+            },
+            "ts": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         }
       }

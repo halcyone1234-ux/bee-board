@@ -43,13 +43,13 @@
   const MAX_TEXT = 60, MAX_GROUP = 12;
   const params = new URLSearchParams(location.search);
   const ROOM = (params.get("room") || "class").replace(/[^\w-]/g, "").slice(0, 30) || "class";
-  const DEFAULT_STATE = { board: "forces", open: true };
+  const DEFAULT_STATE = { board: "forces", open: true, showQR: false };
 
   // ---------- 資料層 ----------
   function makeFirebaseBackend(cfg) {
     firebase.initializeApp(cfg);
     const db = firebase.database();
-    const base = db.ref("rooms/" + ROOM);
+    const base = db.ref("beeboard/" + ROOM);
     return {
       mode: "firebase",
       onNotes(cb) { base.child("notes").on("value", s => cb(s.val() || {})); },
@@ -86,15 +86,15 @@
         });
       },
       deleteNote(id) { save(d => { if (d.notes) delete d.notes[id]; }); return Promise.resolve(); },
-      setState(p) { save(d => { d.state = { ...(d.state || DEFAULT_STATE), ...p }; }); return Promise.resolve(); },
+      setState(p) { save(d => { d.state = { ...(d.state || DEFAULT_STATE), ...p }; Object.keys(d.state).forEach(k => d.state[k] === null && delete d.state[k]); }); return Promise.resolve(); },
       initState() { if (!load().state) save(d => { d.state = { ...DEFAULT_STATE }; }); return Promise.resolve(); },
       clearNotes() { save(d => { d.notes = {}; }); return Promise.resolve(); }
     };
   }
 
   const cfg = window.FIREBASE_CONFIG || {};
-  const useFirebase = cfg.apiKey && cfg.apiKey !== "PASTE_HERE" && window.firebase;
+  const useFirebase = !params.has("demo") && cfg.apiKey && cfg.apiKey !== "PASTE_HERE" && window.firebase;
   const backend = useFirebase ? makeFirebaseBackend(cfg) : makeLocalBackend();
 
-  window.Bee = { BOARDS, colorFor, MAX_TEXT, MAX_GROUP, ROOM, backend };
+  window.Bee = { BOARDS, colorFor, MAX_TEXT, MAX_GROUP, ROOM, backend, ADMIN_PIN: String(window.ADMIN_PIN || "1231") };
 })();
