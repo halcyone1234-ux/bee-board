@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": true,
+        "state": {
+          ".write": true,
+          ".validate": "newData.hasChildren(['board', 'open'])",
+          "board": { ".validate": "newData.val() === 'forces' || newData.val() === 'bmc'" },
+          "open": { ".validate": "newData.isBoolean()" },
+          "$other": { ".validate": false }
+        },
+        "notes": {
+          "$id": {
+            ".write": "!newData.exists() || (!data.exists() && root.child('rooms').child($room).child('state/open').val() === true)",
+            ".validate": "newData.hasChildren(['board', 'cell', 'text', 'group', 'ts'])",
+            "board": { ".validate": "newData.val() === 'forces' || newData.val() === 'bmc'" },
+            "cell": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+            "group": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12" },
+            "ts": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}
