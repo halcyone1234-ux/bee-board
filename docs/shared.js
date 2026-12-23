@@ -52,14 +52,14 @@
     const base = db.ref("beeboard/" + ROOM);
     return {
       mode: "firebase",
-      onNotes(cb) { base.child("notes").on("value", s => cb(s.val() || {})); },
-      onState(cb) { base.child("state").on("value", s => cb(s.val())); },
+      onNotes(cb, err) { base.child("notes").on("value", s => cb(s.val() || {}), err); },
+      onState(cb, err) { base.child("state").on("value", s => cb(s.val()), err); },
       onConnection(cb) { db.ref(".info/connected").on("value", s => cb(!!s.val())); },
       addNote(n) { return base.child("notes").push({ ...n, ts: firebase.database.ServerValue.TIMESTAMP }); },
       deleteNote(id) { return base.child("notes/" + id).remove(); },
       setState(p) { return base.child("state").update(p); },
       initState() {
-        return base.child("state").once("value").then(s => { if (!s.exists()) return base.child("state").set(DEFAULT_STATE); });
+        return base.child("state").once("value").then(s => { if (!s.exists()) return base.child("state").set(DEFAULT_STATE); }).catch(e => console.warn("initState", e));
       },
       clearNotes() { return base.child("notes").remove(); }
     };

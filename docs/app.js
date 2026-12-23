@@ -2,8 +2,9 @@
 (function () {
   const { BOARDS, colorFor, MAX_TEXT, ROOM, backend, ADMIN_PIN } = Bee;
   const app = document.getElementById("app");
+  const appendTo = (el, ...kids) => el.append(...kids.filter(k => k != null && k !== false));
   const isDemo = backend.mode === "local";
-  let state = null, notes = {}, connected = true, view = null;
+  let state = null, notes = {}, connected = true, view = null, dbError = null;
 
   // ---------- 小工具 ----------
   function h(tag, attrs, ...kids) {
@@ -34,7 +35,7 @@
 
   // ---------- 總頁面 ----------
   function viewHome() {
-    app.append(
+    appendTo(app, 
       demoBar(),
       h("div", { class: "hero" },
         h("div", { class: "bee" }, "🐝"),
@@ -74,7 +75,7 @@
     const mineCard = h("div", { class: "card hidden" }, h("h2", null, "我貼過的"), mineList);
     const stepPost = h("section", { class: "hidden" }, lockedCard, postCard, mineCard);
 
-    app.append(demoBar(), h("header", { class: "mhead" }, h("h1", null, "🐝 今天你是養蜂人"), whoBtn), h("main", { class: "mmain" }, stepName, stepPost));
+    appendTo(app, demoBar(), h("header", { class: "mhead" }, h("h1", null, "🐝 今天你是養蜂人"), whoBtn), h("main", { class: "mmain" }, stepName, stepPost));
     nameInput.addEventListener("keydown", e => { if (e.key === "Enter") saveName(); });
     whoBtn.onclick = () => { nameInput.value = group; group = ""; showStep(); nameInput.focus(); };
 
@@ -144,7 +145,7 @@
       h("div", { class: "qrbox" }, h("div", { class: "t" }, "🐝 掃我，把想法貼上白板"), h("img", { src: qrSrc, alt: "QR code" }), h("div", { class: "u" }, studentUrl.replace(/^https?:\/\//, ""))));
     const focusBox = h("div", { class: "focus" });
     const focusOv = h("div", { class: "overlay", onclick: () => backend.setState({ focus: null }) }, focusBox);
-    app.append(h("div", { class: "btop" }, title, subt, h("div", { class: "sp" }), total, lockPill, h("div", { class: "pill" }, conn, "掃 QR code 加入")), grid, qrOv, focusOv, demoBar("bdemo"));
+    appendTo(app, h("div", { class: "btop" }, title, subt, h("div", { class: "sp" }), total, lockPill, h("div", { class: "pill" }, conn, "掃 QR code 加入")), grid, qrOv, focusOv, demoBar("bdemo"));
     let built = null, seen = null;
 
     function build() {
@@ -224,7 +225,7 @@
   function viewAdmin() {
     const PKEY = "beeboard_pin";
     const body = h("main", { class: "mmain" });
-    app.append(demoBar(), h("header", { class: "mhead" }, h("h1", null, "🧑‍🏫 老師控制台"), h("a", { class: "who", href: "#" }, "總頁面")), body);
+    appendTo(app, demoBar(), h("header", { class: "mhead" }, h("h1", null, "🧑‍🏫 老師控制台"), h("a", { class: "who", href: "#" }, "總頁面")), body);
     let armed = null, armTimer = null;
 
     function gate() {
@@ -313,7 +314,13 @@
   window.addEventListener("hashchange", route);
   backend.initState();
   backend.onConnection(ok => { connected = ok; view && view.update && view.update(); });
-  backend.onState(s => { state = s; view && view.update && view.update(); });
-  backend.onNotes(n => { notes = n || {}; view && view.update && !view.onlyState && view.update(); });
+  const onErr = e => { dbError = e; console.error(e); showDbError(); };
+  backend.onState(s => { state = s; dbError = null; view && view.update && view.update(); }, onErr);
+  backend.onNotes(n => { notes = n || {}; view && view.update && !view.onlyState && view.update(); }, onErr);
+  function showDbError() {
+    let bar = document.getElementById("dberr");
+    if (!bar) { bar = h("div", { id: "dberr", class: "dberr" }); document.body.prepend(bar); }
+    bar.textContent = "⚠️ 連不上資料庫（" + ((dbError && dbError.code) || "錯誤") + "）。請老師確認 Firebase 的 Realtime Database 規則已經貼上 database.rules.json 並發布。";
+  }
   route();
 })();

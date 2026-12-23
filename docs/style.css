@@ -114,3 +114,5 @@ body.v-board #app { height:100vh; display:flex; flex-direction:column; }
 .focus .where { font-size:24px; font-weight:700; opacity:.7; margin-bottom:14px; }
 .focus .g { font-size:28px; font-weight:700; opacity:.7; margin-top:18px; }
 .bdemo { position:fixed; right:12px; bottom:10px; z-index:15; border-radius:8px; }
+.dberr { background:#C62828; color:#fff; font-size:15px; font-weight:700; padding:10px 16px; text-align:center; position:relative; z-index:40; }
+body.v-board .dberr { position:fixed; top:0; left:0; right:0; }
