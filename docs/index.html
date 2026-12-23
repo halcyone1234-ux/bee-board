@@ -20,7 +20,10 @@
   textarea { min-height:96px; resize:vertical; }
   .btn { display:block; width:100%; font:inherit; font-size:18px; font-weight:700; padding:14px; border:0; border-radius:14px; background:var(--honey); color:var(--brown); margin-top:12px; }
   .btn:disabled { background:#E6DCC6; color:#9C8B70; }
-  .boardtag { display:inline-block; font-size:13px; font-weight:700; background:var(--honey-l); color:var(--brown-m); padding:3px 10px; border-radius:99px; margin-bottom:8px; }
+  .tabs { display:flex; gap:6px; margin-bottom:14px; }
+  .tab { flex:1; font:inherit; font-size:16px; font-weight:700; padding:12px 6px; border-radius:12px; border:2px solid #EADFC7; background:#fff; color:var(--brown-m); }
+  .tab.on { background:var(--honey); border-color:var(--honey); color:var(--brown); }
+  .tab small { display:block; font-size:11px; font-weight:400; }
   .cells { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .cell { text-align:left; font:inherit; border:2px solid #EADFC7; background:#fff; border-radius:12px; padding:10px; color:var(--brown); }
   .cell b { display:block; font-size:15px; }
@@ -63,7 +66,7 @@
     </div>
     <div id="postCard">
       <div class="card">
-        <div id="boardTag" class="boardtag"></div>
+        <div class="tabs"><button class="tab" data-b="forces">🐝 五力分析<small>5 格</small></button><button class="tab" data-b="bmc">🍯 商業模式九宮格<small>9 格</small></button></div>
         <h2>① 選一個格子</h2>
         <p id="boardSub" class="hint"></p>
         <div id="cells" class="cells"></div>
@@ -94,7 +97,7 @@
   const $ = id => document.getElementById(id);
   const GKEY = "beeboard_group_" + ROOM;
   let group = localStorage.getItem(GKEY) || "";
-  let state = null, selCell = null, lastSend = 0, sending = false;
+  let state = null, view = "forces", lastTeacherBoard = null, selCell = null, lastSend = 0, sending = false;
   const mine = [];
 
   if (backend.mode === "local") $("demo").classList.remove("hidden");
@@ -120,8 +123,8 @@
   $("whoBtn").onclick = () => { $("nameInput").value = group; group = ""; showStep(); $("nameInput").focus(); };
 
   function renderBoard() {
-    const b = BOARDS[state.board] || BOARDS.forces;
-    $("boardTag").textContent = b.emoji + " " + b.name;
+    const b = BOARDS[view] || BOARDS.forces;
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.b === view));
     $("boardSub").textContent = b.subtitle;
     const wrap = $("cells"); wrap.innerHTML = "";
     if (!b.cells.some(c => c.id === selCell)) selCell = null;
@@ -154,7 +157,7 @@
     const wait = 3000 - (Date.now() - lastSend);
     if (wait > 0) { toast("慢一點～ " + Math.ceil(wait / 1000) + " 秒後再貼", true); return; }
     sending = true; updateSend();
-    const board = state.board, cell = selCell;
+    const board = view, cell = selCell;
     try {
       await backend.addNote({ board, cell, text, group });
       lastSend = Date.now();
@@ -176,11 +179,13 @@
 
   backend.onState(s => {
     state = s || { board: "forces", open: false };
+    if (state.board !== lastTeacherBoard) { lastTeacherBoard = state.board; view = state.board; }
     $("lockedCard").classList.toggle("hidden", !!state.open);
     $("postCard").classList.toggle("hidden", !state.open);
     renderBoard();
   });
 
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => { view = t.dataset.b; renderBoard(); });
   showStep();
 })();
 </script>

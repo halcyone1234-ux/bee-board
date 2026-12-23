@@ -15,6 +15,10 @@
   .top h1 { margin:0; font-size:26px; letter-spacing:1px; }
   .top .sub { font-size:17px; opacity:.85; }
   .top .sp { flex:1; }
+  .btabs { display:flex; gap:6px; }
+  .btab { font:inherit; font-size:16px; font-weight:700; padding:7px 14px; border-radius:99px; border:0; background:rgba(255,255,255,.14); color:#fff; cursor:pointer; }
+  .btab.on { background:var(--honey); color:var(--brown); }
+  .btab i { font-style:normal; font-size:13px; opacity:.8; margin-left:4px; }
   .pill { font-size:15px; padding:5px 12px; border-radius:99px; background:rgba(255,255,255,.14); white-space:nowrap; }
   .pill.lock { background:#C62828; }
   .dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#7CDA7C; margin-right:6px; vertical-align:middle; }
@@ -84,6 +88,7 @@
   <h1 id="title"></h1>
   <div id="subtitle" class="sub"></div>
   <div class="sp"></div>
+  <div class="btabs"><button class="btab" data-board="forces">🐝 五力分析<i id="cnt_forces"></i></button><button class="btab" data-board="bmc">🍯 九宮格<i id="cnt_bmc"></i></button></div>
   <div id="total" class="pill"></div>
   <div id="lockPill" class="pill lock hidden">⏸ 暫停投稿</div>
   <div class="pill"><span id="conn" class="dot"></span>掃 QR code 加入</div>
@@ -191,6 +196,7 @@
     list.forEach(n => seen.add(n.id));
     Object.keys(notes).forEach(id => seen.add(id));
     $("total").textContent = "共 " + list.length + " 張";
+    ["forces", "bmc"].forEach(k => { const n = Object.values(notes).filter(x => x.board === k).length; $("cnt_" + k).textContent = n ? "（" + n + "）" : ""; });
     const lg = $("legend");
     if (lg) {
       const groups = [...new Set(list.map(n => n.group))];
