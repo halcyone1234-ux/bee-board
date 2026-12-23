@@ -44,6 +44,55 @@
         }
       }
     },
+    "quiz": {
+      "$classId": {
+        ".read": true,
+        ".write": false,
+        "game": {
+          ".write": true
+        },
+        "bank": {
+          ".write": true
+        },
+        "players": {
+          ".write": "!newData.exists()",
+          "$deviceId": {
+            ".write": true,
+            ".validate": "!newData.exists() || (newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length <= 20)"
+          }
+        },
+        "answers": {
+          ".write": "!newData.exists()",
+          "$run": {
+            ".write": "!newData.exists()",
+            "$index": {
+              "$deviceId": {
+                ".write": "!data.exists()",
+                ".validate": "newData.hasChildren(['choice']) && newData.child('choice').val().matches(/^[ABCD]$/)"
+              }
+            }
+          }
+        }
+      }
+    },
+    "board": {
+      "$classId": {
+        ".read": true,
+        ".write": false,
+        "groups": {
+          "$gid": {
+            ".write": "newData.exists()",
+            ".validate": "newData.hasChildren(['name','members']) && newData.child('name').isString() && newData.child('name').val().length <= 40"
+          }
+        },
+        "comments": {
+          "$cid": {
+            ".write": "!data.exists() || !newData.exists()",
+            ".validate": "!newData.exists() || (newData.hasChildren(['groupId','text','authorName','deviceId','createdAt']) && newData.child('text').isString() && newData.child('text').val().length <= 2000)"
+          }
+        }
+      }
+    },
     "beeboard": {
       "$room": {
         ".read": true,
